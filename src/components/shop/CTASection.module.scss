@@ -2,7 +2,7 @@
 
 .section {
   padding: 4rem 0;
-  background-color: $primary-main;
+  background-color: #4A3DB5;
   color: white;
 }
 
@@ -30,12 +30,12 @@
 .description {
   font-size: $font-size-xl;
   margin-bottom: $spacing-xl;
-  opacity: 0.9;
+  color: white;
 }
 
 .ctaButton {
   background-color: white;
-  color: $primary-main;
+  color: #4A3DB5;
   padding: $spacing-sm $spacing-xl;
   border-radius: $radius-lg;
   font-size: $font-size-lg;

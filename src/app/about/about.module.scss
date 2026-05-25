@@ -413,7 +413,7 @@
 // CTA Section
 .ctaSection {
   padding: 4rem 0;
-  background-color: $primary-main;
+  background-color: #4A3DB5;
   color: white;
 }
 
@@ -441,7 +441,7 @@
 .ctaDescription {
   font-size: $font-size-xl;
   margin-bottom: $spacing-xl;
-  opacity: 0.9;
+  color: white;
 }
 
 .ctaButtons {
@@ -457,7 +457,7 @@
 
 .ctaPrimaryButton {
   background-color: white;
-  color: $primary-main;
+  color: #4A3DB5;
   padding: $spacing-sm $spacing-xl;
   border-radius: $radius-lg;
   font-size: $font-size-lg;
@@ -471,17 +471,17 @@
 }
 
 .ctaSecondaryButton {
-  background-color: rgba(59, 130, 246, 0.8);
+  background-color: rgba(255, 255, 255, 0.15);
   color: white;
   padding: $spacing-sm $spacing-xl;
   border-radius: $radius-lg;
   font-size: $font-size-lg;
   font-weight: 600;
   text-decoration: none;
-  border: 2px solid rgba(96, 165, 250, 1);
+  border: 2px solid rgba(255, 255, 255, 0.9);
   transition: background-color $transition-normal;
 
   &:hover {
-    background-color: rgba(96, 165, 250, 1);
+    background-color: rgba(255, 255, 255, 0.25);
   }
 }

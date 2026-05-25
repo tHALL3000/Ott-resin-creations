@@ -8,7 +8,7 @@ export default function Footer() {
         <div className={styles.grid}>
           {/* Company Info */}
           <div className={styles.companySection}>
-            <h3 className={styles.companyTitle}>Huberduberkid Resin Creations</h3>
+            <h2 className={styles.companyTitle}>Huberduberkid Resin Creations</h2>
             <p className={styles.companyDescription}>
               Handcrafted custom resin art and functional pieces. Each creation is uniquely designed 
               and crafted with care to bring beauty and functionality to your space.
@@ -17,7 +17,7 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h4 className={styles.sectionTitle}>Quick Links</h4>
+            <h3 className={styles.sectionTitle}>Quick Links</h3>
             <ul className={styles.linksList}>
               <li>
                 <Link href="/" className={styles.navLink}>
@@ -44,7 +44,7 @@ export default function Footer() {
 
           {/* Contact Info */}
           <div>
-            <h4 className={styles.sectionTitle}>Contact</h4>
+            <h3 className={styles.sectionTitle}>Contact</h3>
             <div className={styles.contactInfo}>
               <p>Email: huberduberkid@gmail.com</p>
               <p>Phone: (720) 805-5509</p>

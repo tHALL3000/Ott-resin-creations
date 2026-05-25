@@ -2,7 +2,7 @@
 
 .footer {
   background-color: $bg-dark;
-  color: $text-light;
+  color: $footer-text;
 }
 
 .container {
@@ -43,7 +43,7 @@
 }
 
 .companyDescription {
-  color: $text-light;
+  color: $footer-text;
   margin-bottom: $spacing-md;
 }
 
@@ -91,12 +91,12 @@
 }
 
 .navLink {
-  color: $text-light;
+  color: $footer-text;
   text-decoration: none;
   transition: color $transition-normal;
 
   &:hover {
-    color: $text-light;
+    color: $footer-text;
   }
 }
 
@@ -104,7 +104,7 @@
   display: flex;
   flex-direction: column;
   gap: $spacing-sm;
-  color: $text-light;
+  color: $footer-text;
 }
 
 .divider {
