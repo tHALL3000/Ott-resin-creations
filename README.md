@@ -6,6 +6,13 @@ A full-stack e-commerce platform built for Huberduberkid Resin Creations, a Colo
 
 [huberduberresincreations.vercel.app](https://huberduberresincreations.vercel.app)
 
+## Account Access
+
+| Service | Account |
+|---------|---------|
+| Vercel | tiffanycodes Vercel instance |
+| Resend (email) | huberduberkid@gmail.com |
+
 ## About This Project
 
 This is production client work built for a real small business owner to showcase and sell their handcrafted resin art online. The site includes a custom-built product management system, cart functionality, and automated customer communication flows. This repository is shared with permission from the client.
