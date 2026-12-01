@@ -27,11 +27,12 @@ deals
   category_id     uuid NOT NULL REFERENCES categories(id) ON DELETE CASCADE
   quantity        integer NOT NULL            -- items needed to trigger bundle
   bundle_price    decimal(10,2) NOT NULL      -- flat price for one complete bundle
-  label           varchar(50) NOT NULL        -- display text, e.g. "3 for $1"
-  active          boolean NOT NULL DEFAULT true
+  active          boolean NOT NULL DEFAULT false  -- off by default; Janet activates manually
   created_at      timestamp NOT NULL DEFAULT now()
   updated_at      timestamp NOT NULL DEFAULT now()
 ```
+
+No `label` column. All display text is derived at render time as `"${quantity} for $${bundlePrice}"` — badge, callout section, cart, and email all stay in sync automatically when Janet edits the price or quantity.
 
 **Constraints:**
 - One deal per category (unique on `category_id`) — Janet can run a category on one deal at a time
@@ -62,7 +63,6 @@ Response:
     "categoryName": "Keychains",
     "quantity": 2,
     "bundlePrice": "1.00",
-    "label": "2 for $1",
     "active": true
   }
 ]
@@ -71,14 +71,14 @@ Response:
 ### `POST /api/deals`
 Create a new deal. Admin only (no auth currently on the admin routes — consistent with existing pattern).
 
-Body: `{ categoryId, quantity, bundlePrice, label, active }`
+Body: `{ categoryId, quantity, bundlePrice, active }`
 
 Returns the created deal. 400 if a deal already exists for that category.
 
 ### `PATCH /api/deals/[id]`
 Update any field on a deal. Used for inline edits and the active toggle.
 
-Body: partial — any subset of `{ quantity, bundlePrice, label, active }`
+Body: partial — any subset of `{ quantity, bundlePrice, active }`
 
 ### `DELETE /api/deals/[id]`
 Hard delete. Admin use only.
@@ -89,16 +89,16 @@ Hard delete. Admin use only.
 
 ### New page: `/admin/deals`
 
-**Deals list table** — columns: Category, Deal Label, Qty, Bundle Price, Active, Actions
+**Deals list table** — columns: Category, Deal (auto-formatted), Qty, Bundle Price, Active, Actions
 
 - **Active toggle** — switches `active` via PATCH immediately, no page reload
-- **Edit** — opens an inline edit row (same pattern as the existing product edit flow): fields for label, quantity, bundle price. Save commits via PATCH.
+- **Edit** — opens an inline edit row (same pattern as the existing product edit flow): fields for quantity and bundle price only. Save commits via PATCH.
 - **Delete** — single confirm dialog, then DELETE
 - **Add Deal button** — opens a form above the table:
   - Category dropdown (populated from `/api/categories`, filtered to categories that don't already have a deal)
   - Quantity (number input, min 2)
   - Bundle Price (currency input)
-  - Label (text input, pre-filled as `"{qty} for ${price}"` on blur as a convenience)
+  - New deals are inactive by default — Janet activates after reviewing
 
 ### Dashboard nav
 
@@ -115,7 +115,7 @@ Add "Deals" link to the admin sidebar/nav, between Products and Dashboard.
 
 ### Product card badge
 
-When a product's category has an active deal, `ProductCard` shows a badge with the deal label (e.g. `"3 for $1"`). The badge reuses the existing visual treatment from the spring sale discount badge.
+When a product's category has an active deal, `ProductCard` shows a badge auto-formatted from the deal (e.g. `"3 for $1"`). The badge reuses the existing visual treatment from the spring sale discount badge.
 
 The active deals list is fetched once at the page level and passed down — no per-card fetch.
 
@@ -147,18 +147,17 @@ The cart currently stores items with `productId`, `name`, `price`, `description`
 function applyBundleDeals(items: CartItem[], deals: Deal[]): CartSummary
 
 For each active deal:
-  - filter items where item.categoryId === deal.categoryId
+  - eligibleItems = items where item.categoryId === deal.categoryId
   - bundles = floor(eligibleItems.length / deal.quantity)
   - remainder = eligibleItems.length % deal.quantity
   - bundleSubtotal = bundles × deal.bundlePrice
-  - remainderSubtotal = remainder × (item unit price — use lowest price in group for customer benefit)
-  - savings = (eligibleItems.length × avg unit price) - (bundleSubtotal + remainderSubtotal)
+  - remainderSubtotal = sum of remainder items' actual prices
+  - savings = sum(eligibleItems prices) - (bundleSubtotal + remainderSubtotal)
 
 Return:
-  - lineItems: original items with per-item price
-  - dealLines: one line per applied deal bundle, e.g. "2× Keychain bundle (2 for $1) — $2.00"
-  - subtotal: sum of non-deal items + deal totals
-  - totalSavings: sum of savings across all deals
+  - dealLines: one entry per deal with bundles applied, e.g. { label: "2× Keychain bundle (2 for $1)", total: 2.00 }
+  - dealSavings: total dollars saved across all deals
+  - grandTotal: sum of all items with deal pricing applied
 ```
 
 ### Cart page display
