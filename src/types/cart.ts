@@ -1,5 +1,6 @@
 export interface CartItem {
   productId: string
+  categoryId: string
   name: string
   price: number
   description: string
@@ -18,9 +19,19 @@ export interface CustomerInfo {
   phone: string
 }
 
+export interface DealLineInfo {
+  categoryName: string
+  bundleCount: number
+  quantity: number
+  bundlePrice: number
+  total: number
+}
+
 export interface CartInquiry {
   customer: CustomerInfo
   items: CartItem[]
   total: number
+  dealLines?: DealLineInfo[]
+  dealSavings?: number
   timestamp: string
 }

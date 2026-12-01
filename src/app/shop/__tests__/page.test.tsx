@@ -23,11 +23,18 @@ jest.mock('@/components/layout/Footer', () => {
   }
 })
 
+// Mock ScrollToTop (uses IntersectionObserver which is not available in jsdom)
+jest.mock('@/components/ui/ScrollToTop', () => {
+  return function MockScrollToTop() {
+    return null
+  }
+})
+
 // Mock fetch for API calls
 const mockFetch = jest.fn()
 global.fetch = mockFetch
 
-// Mock data
+// Mock data — categories require productType to appear in sections
 const mockCategories = [
   {
     id: '1',
@@ -35,7 +42,8 @@ const mockCategories = [
     slug: 'coasters',
     description: 'Functional art for your home',
     hero: 'Protect your surfaces in style',
-    featured: true
+    featured: true,
+    productType: 'resin' as const
   },
   {
     id: '2',
@@ -43,7 +51,8 @@ const mockCategories = [
     slug: 'seconds-sale',
     description: 'Quality pieces with minor imperfections',
     hero: 'Beautiful art at unbeatable prices',
-    featured: true
+    featured: true,
+    productType: 'resin' as const
   },
   {
     id: '3',
@@ -51,13 +60,15 @@ const mockCategories = [
     slug: 'trays',
     description: 'Beautiful serving trays',
     hero: 'Elevate your space',
-    featured: false
+    featured: false,
+    productType: 'resin' as const
   }
 ]
 
 const mockProducts = [
   {
     id: '1',
+    categoryId: '1',
     name: 'Ocean Wave Coaster Set',
     description: 'Set of 4 ocean-inspired coasters',
     price: '$35',
@@ -67,10 +78,12 @@ const mockProducts = [
     featured: true,
     inventoryCount: 5,
     categoryName: 'Coasters',
-    categorySlug: 'coasters'
+    categorySlug: 'coasters',
+    productType: 'resin' as const
   },
   {
     id: '2',
+    categoryId: '2',
     name: 'B-Grade Ocean Coasters',
     description: 'Set of 4 with minor imperfections',
     price: '$20',
@@ -80,10 +93,12 @@ const mockProducts = [
     featured: true,
     inventoryCount: 3,
     categoryName: 'Seconds Sale',
-    categorySlug: 'seconds-sale'
+    categorySlug: 'seconds-sale',
+    productType: 'resin' as const
   },
   {
     id: '3',
+    categoryId: '3',
     name: 'Large Serving Tray',
     description: 'Beautiful rectangular tray',
     price: '$95',
@@ -93,13 +108,19 @@ const mockProducts = [
     featured: false,
     inventoryCount: 2,
     categoryName: 'Trays',
-    categorySlug: 'trays'
+    categorySlug: 'trays',
+    productType: 'resin' as const
   }
 ]
 
 describe('ShopPage', () => {
   beforeEach(() => {
     mockFetch.mockClear()
+    // Default: handles settings and deals fetches gracefully
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ deals: [], settings: { springSaleActive: false, salePercentage: 50 } }),
+    })
   })
 
   afterEach(() => {
@@ -108,14 +129,8 @@ describe('ShopPage', () => {
 
   it('renders the page with header and footer', async () => {
     mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ products: [] })
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ categories: [] })
-      })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ products: [] }) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ categories: [] }) })
 
     render(<ShopPage />)
 
@@ -123,108 +138,60 @@ describe('ShopPage', () => {
     expect(screen.getByTestId('footer')).toBeInTheDocument()
   })
 
-  it('fetches categories and products from API endpoints', async () => {
+  it('fetches products, categories, settings, and deals from API', async () => {
     mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ products: mockProducts })
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ categories: mockCategories })
-      })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ products: mockProducts }) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ categories: mockCategories }) })
 
     render(<ShopPage />)
 
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalledWith('/api/products')
       expect(mockFetch).toHaveBeenCalledWith('/api/categories')
-      expect(mockFetch).toHaveBeenCalledTimes(2)
+      expect(mockFetch).toHaveBeenCalledWith('/api/deals?active=true')
+      expect(mockFetch).toHaveBeenCalledTimes(4) // products, categories, settings, deals
     })
   })
 
-  it('displays featured categories with correct product counts', async () => {
+  it('displays resin category section when resin categories exist', async () => {
     mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ products: mockProducts })
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ categories: mockCategories })
-      })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ products: mockProducts }) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ categories: mockCategories }) })
 
     render(<ShopPage />)
 
     await waitFor(() => {
-      expect(screen.getByText('Featured Collections')).toBeInTheDocument()
+      expect(screen.getByText('Resin Creations')).toBeInTheDocument()
     })
 
-    // Should show featured categories (Coasters and Seconds Sale)
     await waitFor(() => {
       expect(screen.getByText('Coasters')).toBeInTheDocument()
       expect(screen.getByText('Seconds Sale')).toBeInTheDocument()
     })
-
-    // Verify that categories show in the Featured Collections section specifically
-    await waitFor(() => {
-      const featuredSection = screen.getByText('Featured Collections').closest('section')
-      expect(featuredSection).toBeInTheDocument()
-      
-      // Within the featured section, check for our categories
-      const coastersInFeatured = screen.getAllByText('Coasters').some(el => 
-        featuredSection?.contains(el)
-      )
-      const secondsSaleInFeatured = screen.getAllByText('Seconds Sale').some(el => 
-        featuredSection?.contains(el)
-      )
-      
-      expect(coastersInFeatured).toBe(true)
-      expect(secondsSaleInFeatured).toBe(true)
-    })
   })
 
-  it('displays non-featured categories in More Categories section', async () => {
+  it('displays more resin categories section for non-featured categories', async () => {
     mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ products: mockProducts })
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ categories: mockCategories })
-      })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ products: mockProducts }) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ categories: mockCategories }) })
 
     render(<ShopPage />)
 
     await waitFor(() => {
-      expect(screen.getByText('More Categories')).toBeInTheDocument()
+      expect(screen.getByText('More Resin Categories')).toBeInTheDocument()
     })
 
-    // Verify that non-featured categories show in the More Categories section specifically
     await waitFor(() => {
-      const moreCategoriesSection = screen.getByText('More Categories').closest('section')
-      expect(moreCategoriesSection).toBeInTheDocument()
-      
-      // Within the more categories section, check for Trays (non-featured)
-      const traysInMoreCategories = screen.getAllByText('Trays').some(el => 
-        moreCategoriesSection?.contains(el)
-      )
-      
-      expect(traysInMoreCategories).toBe(true)
+      const moreCategoriesSection = screen.getByText('More Resin Categories').closest('section')
+      const traysInMore = screen.getAllByText('Trays').some(el => moreCategoriesSection?.contains(el))
+      expect(traysInMore).toBe(true)
     })
   })
 
   it('shows featured product images for category cards', async () => {
     mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ products: mockProducts })
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ categories: mockCategories })
-      })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ products: mockProducts }) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ categories: mockCategories }) })
 
     render(<ShopPage />)
 
@@ -233,7 +200,6 @@ describe('ShopPage', () => {
       expect(images.length).toBeGreaterThan(0)
     })
 
-    // Should use featured products' images for category cards
     await waitFor(() => {
       const coasterImage = screen.getByAltText('Coasters Collection')
       expect(coasterImage).toHaveAttribute('src', expect.stringContaining('drive.google.com/thumbnail'))
@@ -242,14 +208,8 @@ describe('ShopPage', () => {
 
   it('converts Google Drive URLs to thumbnail format', async () => {
     mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ products: mockProducts })
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ categories: mockCategories })
-      })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ products: mockProducts }) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ categories: mockCategories }) })
 
     render(<ShopPage />)
 
@@ -261,45 +221,37 @@ describe('ShopPage', () => {
 
   it('creates proper category links using slugs', async () => {
     mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ products: mockProducts })
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ categories: mockCategories })
-      })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ products: mockProducts }) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ categories: mockCategories }) })
 
     render(<ShopPage />)
 
     await waitFor(() => {
-      const coasterLink = screen.getAllByRole('link').find(link => 
+      const coasterLink = screen.getAllByRole('link').find(link =>
         link.getAttribute('href') === '/shop/coasters'
       )
       expect(coasterLink).toBeInTheDocument()
 
-      const secondsLink = screen.getAllByRole('link').find(link => 
+      const secondsLink = screen.getAllByRole('link').find(link =>
         link.getAttribute('href') === '/shop/seconds-sale'
       )
       expect(secondsLink).toBeInTheDocument()
     })
   })
 
-  it('handles API errors gracefully', async () => {
+  it('handles API errors gracefully by showing error state', async () => {
     mockFetch
       .mockRejectedValueOnce(new Error('API Error'))
       .mockRejectedValueOnce(new Error('API Error'))
 
     render(<ShopPage />)
 
-    // Should still render the page structure even with API errors
     await waitFor(() => {
-      expect(screen.getByText('Shop Resin Art')).toBeInTheDocument()
+      expect(screen.getByText('Something went wrong')).toBeInTheDocument()
     })
   })
 
-
-  it('shows "Coming Soon" for categories with no products', async () => {
+  it('shows "Coming Soon" for categories with no matching products', async () => {
     const emptyCategories = [
       {
         id: '4',
@@ -307,19 +259,14 @@ describe('ShopPage', () => {
         slug: 'empty',
         description: 'No products yet',
         hero: 'Coming soon',
-        featured: true
+        featured: true,
+        productType: 'resin' as const
       }
     ]
 
     mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ products: [] })
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ categories: emptyCategories })
-      })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ products: [] }) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ categories: emptyCategories }) })
 
     render(<ShopPage />)
 
@@ -328,29 +275,20 @@ describe('ShopPage', () => {
     })
   })
 
-  it('correctly matches products to categories by slug and displays them', async () => {
+  it('correctly renders all categories after data loads', async () => {
     mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ products: mockProducts })
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ categories: mockCategories })
-      })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ products: mockProducts }) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ categories: mockCategories }) })
 
     render(<ShopPage />)
 
-    // Wait for data to load and categories to be displayed
     await waitFor(async () => {
-      // Wait for both API calls to complete and component to render categories
-      expect(mockFetch).toHaveBeenCalledTimes(2)
-      
-      // Categories should appear on the page after loading
+      expect(mockFetch).toHaveBeenCalledTimes(4)
+
       const coastersElements = screen.queryAllByText('Coasters')
-      const secondsSaleElements = screen.queryAllByText('Seconds Sale') 
+      const secondsSaleElements = screen.queryAllByText('Seconds Sale')
       const traysElements = screen.queryAllByText('Trays')
-      
+
       expect(coastersElements.length).toBeGreaterThan(0)
       expect(secondsSaleElements.length).toBeGreaterThan(0)
       expect(traysElements.length).toBeGreaterThan(0)
@@ -359,27 +297,18 @@ describe('ShopPage', () => {
 
   it('displays featured products as category card images', async () => {
     mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ products: mockProducts })
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({ categories: mockCategories })
-      })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ products: mockProducts }) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ categories: mockCategories }) })
 
     render(<ShopPage />)
 
     await waitFor(() => {
-      // Should find featured products (featured: true) within each category
-      // and use their images for the category cards
       const images = screen.getAllByAltText(/Collection/)
       expect(images.length).toBeGreaterThan(0)
-      
-      // Verify specific featured product images are used
+
       const coastersImage = screen.queryByAltText('Coasters Collection')
       const secondsSaleImage = screen.queryByAltText('Seconds Sale Collection')
-      
+
       expect(coastersImage).toBeInTheDocument()
       expect(secondsSaleImage).toBeInTheDocument()
     })

@@ -8,6 +8,7 @@ import styles from './ProductCard.module.scss'
 
 interface Product {
   id: string
+  categoryId: string
   name: string
   price: string
   description: string
@@ -23,6 +24,7 @@ interface ProductCardProps {
   variant: 'featured' | 'regular'
   springSaleActive?: boolean
   salePercentage?: number
+  dealLabel?: string
 }
 
 // Helper function to convert Google Photos URLs to direct image URLs
@@ -74,7 +76,8 @@ export default function ProductCard({
   product,
   variant,
   springSaleActive = false,
-  salePercentage = 50
+  salePercentage = 50,
+  dealLabel
 }: ProductCardProps) {
   const { addToCart, isInCart } = useCart()
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -92,8 +95,9 @@ export default function ProductCard({
     
     const cartItem: CartItem = {
       productId: product.id,
+      categoryId: product.categoryId,
       name: product.name,
-      price: parseFloat(product.price.replace(/[^0-9.]/g, '')), // Remove $ and convert to number
+      price: parseFloat(product.price.replace(/[^0-9.]/g, '')),
       description: product.description,
       imageUrl: getDirectImageUrl(product.imageUrl)
     }
@@ -151,6 +155,12 @@ export default function ProductCard({
         {product.featured && variant === 'featured' && (
           <div className={styles.featuredBadge}>
             Featured
+          </div>
+        )}
+
+        {dealLabel && (
+          <div className={styles.dealBadge}>
+            {dealLabel}
           </div>
         )}
       </div>

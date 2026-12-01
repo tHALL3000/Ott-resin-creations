@@ -492,6 +492,9 @@ export default function AdminDashboard() {
               <img src="/icons/recent.png" alt="Store" className={styles.iconMr} />
               View Store
             </Link>
+            <Link href="/admin/deals" className={styles.viewStoreBtn}>
+              Bundle Deals
+            </Link>
             <button onClick={() => setActiveView('add')} className={styles.addBtn}>
               <img src="/icons/plus.png" alt="Add" className={styles.iconMr} />
               Add Product

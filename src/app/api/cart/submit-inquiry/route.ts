@@ -21,6 +21,13 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    const hasDeal = inquiry.dealLines && inquiry.dealLines.length > 0
+    const dealSection = hasDeal ? `
+Bundle Deals Applied:
+${inquiry.dealLines!.map(line => `- ${line.bundleCount}× ${line.categoryName} bundle (${line.quantity} for $${line.bundlePrice % 1 === 0 ? line.bundlePrice.toFixed(0) : line.bundlePrice.toFixed(2)}) — $${line.total.toFixed(2)}`).join('\n')}
+You saved: $${inquiry.dealSavings!.toFixed(2)}
+` : ''
+
     // Create email content for Janet
     const janetEmailContent = `
 New Purchase Inquiry - Huberduberkid Resin Creations
@@ -37,8 +44,8 @@ ${inquiry.items.map(item => `
   Price: $${item.price.toFixed(2)}
   Description: ${item.description}
 `).join('')}
-
-Total: $${inquiry.total.toFixed(2)}
+${dealSection}
+Total (with deals): $${inquiry.total.toFixed(2)}
 
 Please contact the customer within 24 hours to confirm the order and arrange payment.
     `.trim()
@@ -55,7 +62,7 @@ ${inquiry.items.map(item => `
 - ${item.name} - $${item.price.toFixed(2)}
   ${item.description}
 `).join('')}
-
+${dealSection}
 Total: $${inquiry.total.toFixed(2)}
 
 Janet will be reaching out to you within 24 hours to confirm your order and take payment.

@@ -10,6 +10,7 @@ function TestCartComponent() {
 
   const testItem: CartItem = {
     productId: 'test-1',
+    categoryId: 'cat-1',
     name: 'Test Resin Coaster',
     price: 25.99,
     description: 'Beautiful test coaster',
@@ -17,7 +18,8 @@ function TestCartComponent() {
   }
 
   const testItem2: CartItem = {
-    productId: 'test-2', 
+    productId: 'test-2',
+    categoryId: 'cat-2',
     name: 'Test Resin Tray',
     price: 45.50,
     description: 'Beautiful test tray',
@@ -256,6 +258,7 @@ describe('CartContext', () => {
       const testCart = {
         items: [{
           productId: 'test-1',
+          categoryId: 'cat-1',
           name: 'Test Resin Coaster',
           price: 25.99,
           description: 'Beautiful test coaster',

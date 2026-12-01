@@ -13,6 +13,7 @@ interface ProductsSectionProps {
   backgroundColor?: 'white' | 'gray'
   springSaleActive?: boolean
   salePercentage?: number
+  dealLabel?: string
 }
 
 export default function ProductsSection({
@@ -22,7 +23,8 @@ export default function ProductsSection({
   variant = 'regular',
   backgroundColor = 'white',
   springSaleActive = false,
-  salePercentage = 50
+  salePercentage = 50,
+  dealLabel
 }: ProductsSectionProps) {
   if (loading) {
     return (
@@ -63,6 +65,7 @@ export default function ProductsSection({
               variant={variant}
               springSaleActive={springSaleActive}
               salePercentage={salePercentage}
+              dealLabel={dealLabel}
             />
           ))}
         </div>

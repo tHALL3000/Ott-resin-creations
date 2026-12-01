@@ -5,10 +5,12 @@ import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import HeroSection from '@/components/shop/HeroSection'
 import CategoriesSection from '@/components/shop/CategoriesSection'
+import BundleDealsSection from '@/components/shop/BundleDealsSection'
 import InfoSection from '@/components/shop/InfoSection'
 import CTASection from '@/components/shop/CTASection'
 import ScrollToTop from '@/components/ui/ScrollToTop'
 import { useShopData } from '@/hooks/useShopData'
+import { Deal } from '@/lib/utils/deals'
 import styles from './shop.module.scss'
 
 interface SiteSettings {
@@ -31,6 +33,7 @@ export default function ShopPage() {
     salePercentage: 50
   })
   const [settingsLoading, setSettingsLoading] = useState(true)
+  const [deals, setDeals] = useState<Deal[]>([])
 
   useEffect(() => {
     async function fetchSettings() {
@@ -47,6 +50,21 @@ export default function ShopPage() {
       }
     }
     fetchSettings()
+  }, [])
+
+  useEffect(() => {
+    async function fetchDeals() {
+      try {
+        const response = await fetch('/api/deals?active=true')
+        if (response.ok) {
+          const data = await response.json()
+          setDeals(data.deals)
+        }
+      } catch {
+        // deals section is non-critical, fail silently
+      }
+    }
+    fetchDeals()
   }, [])
 
   // Show error state if needed
@@ -85,6 +103,7 @@ export default function ShopPage() {
 
       <main className={styles.mainContent}>
         <HeroSection />
+        <BundleDealsSection deals={deals} />
 
         {/* Resin Creations Section */}
         {resinCategories.length > 0 && (

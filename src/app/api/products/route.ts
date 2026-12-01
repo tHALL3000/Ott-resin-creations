@@ -57,6 +57,7 @@ export async function GET() {
     const allProducts = await db
       .select({
         id: products.id,
+        categoryId: products.categoryId,
         name: products.name,
         description: products.description,
         price: products.price,

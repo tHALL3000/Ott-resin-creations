@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import { useCart } from '@/contexts/CartContext'
 import { CustomerInfo } from '@/types/cart'
+import { applyBundleDeals, Deal } from '@/lib/utils/deals'
 import styles from './cart.module.scss'
 
 export default function CartPage() {
@@ -16,6 +17,24 @@ export default function CartPage() {
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const [deals, setDeals] = useState<Deal[]>([])
+
+  useEffect(() => {
+    async function fetchDeals() {
+      try {
+        const response = await fetch('/api/deals?active=true')
+        if (response.ok) {
+          const data = await response.json()
+          setDeals(data.deals)
+        }
+      } catch {
+        // non-critical
+      }
+    }
+    fetchDeals()
+  }, [])
+
+  const { dealLines, dealSavings, grandTotal } = applyBundleDeals(cart.items, deals)
 
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -42,7 +61,9 @@ export default function CartPage() {
         body: JSON.stringify({
           customer: customerInfo,
           items: cart.items,
-          total: cart.total,
+          total: grandTotal,
+          dealLines,
+          dealSavings,
           timestamp: new Date().toISOString()
         }),
       })
@@ -165,9 +186,25 @@ export default function CartPage() {
                     ))}
                   </div>
                   
+                  {dealLines.length > 0 && (
+                    <div className={styles.dealSummary}>
+                      <h3 className={styles.dealSummaryTitle}>Bundle Deals Applied</h3>
+                      {dealLines.map((line, i) => (
+                        <div key={i} className={styles.dealLine}>
+                          <span>{line.bundleCount}× {line.categoryName} bundle ({line.quantity} for ${line.bundlePrice % 1 === 0 ? line.bundlePrice.toFixed(0) : line.bundlePrice.toFixed(2)})</span>
+                          <span>${line.total.toFixed(2)}</span>
+                        </div>
+                      ))}
+                      <div className={styles.dealSavingsRow}>
+                        <span>You saved</span>
+                        <span className={styles.savingsAmount}>−${dealSavings.toFixed(2)}</span>
+                      </div>
+                    </div>
+                  )}
+
                   <div className={styles.cartTotal}>
                     <div className={styles.totalRow}>
-                      <span>Total: ${cart.total.toFixed(2)}</span>
+                      <span>Total: ${grandTotal.toFixed(2)}</span>
                     </div>
                   </div>
                 </div>

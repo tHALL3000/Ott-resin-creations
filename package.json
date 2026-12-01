@@ -16,7 +16,8 @@
     "db:seed-categories": "tsx src/scripts/seed-categories.ts",
     "db:seed-production": "tsx src/scripts/seed-production.ts",
     "db:view-products": "tsx src/scripts/view-products.ts",
-    "db:update-phone-category": "tsx src/scripts/update-phone-category.ts"
+    "db:update-phone-category": "tsx src/scripts/update-phone-category.ts",
+    "db:seed-deals": "tsx src/scripts/seed-deals.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.1",

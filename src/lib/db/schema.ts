@@ -1,4 +1,4 @@
-import { pgTable, uuid, varchar, text, decimal, boolean, integer, timestamp } from 'drizzle-orm/pg-core'
+import { pgTable, uuid, varchar, text, decimal, boolean, integer, timestamp, unique } from 'drizzle-orm/pg-core'
 import { relations } from 'drizzle-orm'
 
 // Categories table
@@ -51,9 +51,30 @@ export const siteSettings = pgTable('site_settings', {
   updatedAt: timestamp('updated_at').defaultNow().notNull()
 })
 
+// Deals table
+export const deals = pgTable('deals', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  categoryId: uuid('category_id').references(() => categories.id, { onDelete: 'cascade' }).notNull(),
+  quantity: integer('quantity').notNull(),
+  bundlePrice: decimal('bundle_price', { precision: 10, scale: 2 }).notNull(),
+  active: boolean('active').default(false).notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull()
+}, (table) => ({
+  uniqueCategory: unique().on(table.categoryId)
+}))
+
 // Relations
 export const categoriesRelations = relations(categories, ({ many }) => ({
-  products: many(products)
+  products: many(products),
+  deals: many(deals)
+}))
+
+export const dealsRelations = relations(deals, ({ one }) => ({
+  category: one(categories, {
+    fields: [deals.categoryId],
+    references: [categories.id]
+  })
 }))
 
 export const productsRelations = relations(products, ({ one }) => ({

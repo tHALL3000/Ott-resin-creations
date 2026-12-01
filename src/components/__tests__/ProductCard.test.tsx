@@ -21,6 +21,7 @@ jest.mock('@/contexts/CartContext', () => ({
 
 const mockProduct = {
   id: 'test-product-1',
+  categoryId: 'cat-coasters',
   name: 'Beautiful Resin Coaster',
   price: '$25.99',
   description: 'A stunning handcrafted resin coaster with swirling blue and gold patterns.',
@@ -67,14 +68,9 @@ describe('ProductCard', () => {
       expect(screen.getByText('Featured')).toBeInTheDocument()
     })
 
-    it('shows larger layout for featured variant', () => {
+    it('shows featured variant class', () => {
       const { container } = render(<ProductCard product={mockProduct} variant="featured" />)
-
-      const productName = screen.getByText('Beautiful Resin Coaster')
-      expect(productName).toHaveClass('text-xl')
-      
-      const price = screen.getByText('$25.99')
-      expect(price).toHaveClass('text-2xl')
+      expect(container.firstChild).toHaveClass('featured')
     })
   })
 
@@ -88,14 +84,9 @@ describe('ProductCard', () => {
       expect(screen.getByRole('button', { name: /add to cart/i })).toBeInTheDocument()
     })
 
-    it('shows compact layout for regular variant', () => {
+    it('shows regular variant class', () => {
       const { container } = render(<ProductCard product={mockProduct} variant="regular" />)
-
-      const productName = screen.getByText('Beautiful Resin Coaster')
-      expect(productName).toHaveClass('text-lg')
-      
-      const price = screen.getByText('$25.99')
-      expect(price).toHaveClass('text-lg')
+      expect(container.firstChild).toHaveClass('regular')
     })
 
     it('does not show featured badge for non-featured products', () => {
@@ -114,16 +105,17 @@ describe('ProductCard', () => {
 
       expect(mockAddToCart).toHaveBeenCalledWith({
         productId: 'test-product-1',
+        categoryId: 'cat-coasters',
         name: 'Beautiful Resin Coaster',
         price: 25.99,
         description: 'A stunning handcrafted resin coaster with swirling blue and gold patterns.',
-        imageUrl: expect.any(String) // Will be processed by getDirectImageUrl
+        imageUrl: expect.any(String)
       })
     })
 
     it('shows "In Cart" when item is already in cart', () => {
       mockIsInCart.mockReturnValue(true)
-      
+
       render(<ProductCard product={mockProduct} variant="featured" />)
 
       expect(screen.getByRole('button', { name: /in cart/i })).toBeInTheDocument()
@@ -132,20 +124,20 @@ describe('ProductCard', () => {
 
     it('disables button when item is in cart', () => {
       mockIsInCart.mockReturnValue(true)
-      
+
       render(<ProductCard product={mockProduct} variant="featured" />)
 
       const button = screen.getByRole('button', { name: /in cart/i })
       expect(button).toBeDisabled()
     })
 
-    it('shows green styling when item is in cart', () => {
+    it('shows in-cart styling when item is in cart', () => {
       mockIsInCart.mockReturnValue(true)
-      
+
       render(<ProductCard product={mockProduct} variant="featured" />)
 
       const button = screen.getByRole('button', { name: /in cart/i })
-      expect(button).toHaveClass('bg-green-600')
+      expect(button).toHaveClass('inCart')
     })
   })
 
@@ -163,11 +155,11 @@ describe('ProductCard', () => {
       expect(button).toBeDisabled()
     })
 
-    it('shows disabled styling for out of stock button', () => {
+    it('shows out-of-stock styling for out of stock button', () => {
       render(<ProductCard product={mockOutOfStockProduct} variant="featured" />)
 
       const button = screen.getByRole('button', { name: /out of stock/i })
-      expect(button).toHaveClass('bg-gray-300', 'text-gray-500', 'cursor-not-allowed')
+      expect(button).toHaveClass('outOfStock')
     })
 
     it('does not call addToCart when out of stock button is clicked', () => {
@@ -189,18 +181,18 @@ describe('ProductCard', () => {
       expect(image).toHaveAttribute('alt', 'Beautiful Resin Coaster')
     })
 
-    it('shows fallback text when no imageUrl is provided', () => {
+    it('renders no image when imageUrl is null', () => {
       const productWithoutImage = { ...mockProduct, imageUrl: null }
       render(<ProductCard product={productWithoutImage} variant="featured" />)
 
-      expect(screen.getByText('Coaster Image')).toBeInTheDocument()
+      expect(screen.queryByRole('img', { name: 'Beautiful Resin Coaster' })).not.toBeInTheDocument()
     })
 
     it('handles image load errors', () => {
       render(<ProductCard product={mockProduct} variant="featured" />)
 
       const image = screen.getByRole('img', { name: 'Beautiful Resin Coaster' })
-      
+
       // Simulate image error
       fireEvent.error(image)
 

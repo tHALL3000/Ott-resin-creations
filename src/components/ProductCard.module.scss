@@ -240,6 +240,18 @@
     font-size: $font-size-sm;
     font-weight: 600;
   }
+
+  .dealBadge {
+    position: absolute;
+    top: $spacing-md;
+    left: $spacing-md;
+    background-color: $status-success;
+    color: white;
+    padding: $spacing-xs $spacing-md;
+    border-radius: $radius-xl;
+    font-size: $font-size-sm;
+    font-weight: 700;
+  }
 }
 
 // Sale pricing styles

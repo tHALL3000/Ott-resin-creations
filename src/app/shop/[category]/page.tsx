@@ -22,6 +22,11 @@ interface SiteSettings {
   salePercentage: number
 }
 
+function formatDealLabel(quantity: number, bundlePrice: string): string {
+  const price = parseFloat(bundlePrice)
+  return `${quantity} for $${price % 1 === 0 ? price.toFixed(0) : price.toFixed(2)}`
+}
+
 export default function CategoryPage({ params }: CategoryPageProps) {
   const { category: categorySlug } = use(params)
   const {
@@ -35,6 +40,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
     springSaleActive: false,
     salePercentage: 50
   })
+  const [dealLabel, setDealLabel] = useState<string | undefined>(undefined)
 
   useEffect(() => {
     async function fetchSettings() {
@@ -50,6 +56,23 @@ export default function CategoryPage({ params }: CategoryPageProps) {
     }
     fetchSettings()
   }, [])
+
+  useEffect(() => {
+    if (!category) return
+    async function fetchDeal() {
+      try {
+        const response = await fetch('/api/deals?active=true')
+        if (response.ok) {
+          const data = await response.json()
+          const match = data.deals.find((d: { categoryId: string; quantity: number; bundlePrice: string }) => d.categoryId === category!.id)
+          if (match) setDealLabel(formatDealLabel(match.quantity, match.bundlePrice))
+        }
+      } catch {
+        // deal badge is non-critical, fail silently
+      }
+    }
+    fetchDeal()
+  }, [category])
 
   // Handle error states
   if (error && error.includes('not found')) {
@@ -128,6 +151,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
           backgroundColor="gray"
           springSaleActive={settings.springSaleActive}
           salePercentage={settings.salePercentage}
+          dealLabel={dealLabel}
         />
 
         {/* Show message if no products */}
