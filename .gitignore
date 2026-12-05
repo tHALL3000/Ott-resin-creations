@@ -40,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# misc local files
+AGENTS.md
+
+# nested project — tracked separately
+resin-business-site/
