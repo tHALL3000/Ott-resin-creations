@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import './globals.css'
+import './globals.scss'
 import { CartProvider } from '@/contexts/CartContext'
 
 export const metadata: Metadata = {
