@@ -125,6 +125,12 @@ cp .env.example .env.local
 Required environment variables:
 - `DATABASE_URL` - PostgreSQL connection string
 - `RESEND_API_KEY` - Resend API key for email sending
+- `ADMIN_USER` / `ADMIN_PASSWORD` - Login for the admin area. Use a long random password. If either is unset, the admin stays locked for everyone.
+
+### Admin access
+- Sign in at `/admin/login` (visiting any `/admin` page redirects there). "Keep me signed in" lasts 30 days on that device; otherwise the session ends after 12 hours or when the browser closes.
+- Sessions are signed cookies (`HttpOnly`, `SameSite=Lax`, `Secure` in production). **Changing `ADMIN_PASSWORD` signs out every device.**
+- `src/proxy.ts` protects `/admin/*` and every data-changing `/api` route; each of those route handlers also checks the session itself (`requireAdmin`) as a second layer. Customer reads and the cart, contact and custom-order forms stay public.
 
 4. Run database migrations
 ```bash

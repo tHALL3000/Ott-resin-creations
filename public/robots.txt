@@ -1,21 +1,32 @@
 # https://www.robotstxt.org/robotstxt.html
 
-# Allow all legitimate crawlers
+# Allow all legitimate crawlers (admin and API are private in every group,
+# because a crawler with its own group ignores the * rules)
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /api/
 
 # Explicitly allow known AI crawlers
 User-agent: GPTBot
 Allow: /
+Disallow: /admin
+Disallow: /api/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin
+Disallow: /api/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /admin
+Disallow: /api/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin
+Disallow: /api/
 
 # Block aggressive SEO scrapers
 User-agent: AhrefsBot

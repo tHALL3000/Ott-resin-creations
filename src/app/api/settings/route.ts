@@ -3,6 +3,7 @@ import { drizzle } from 'drizzle-orm/neon-serverless'
 import { Pool, neonConfig } from '@neondatabase/serverless'
 import { siteSettings } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
+import { requireAdmin } from '@/lib/auth/adminAuth'
 
 // Configure database connection
 neonConfig.fetchConnectionCache = true
@@ -49,6 +50,9 @@ export async function GET() {
 
 // PUT - Update site settings
 export async function PUT(request: NextRequest) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
+
   try {
     const body = await request.json()
     const { springSaleActive, salePercentage } = body

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import ProductPreview from '@/components/admin/ProductPreview'
+import LogoutButton from '@/components/admin/LogoutButton'
 import { getDirectImageUrl } from '@/lib/utils/image'
 import styles from './dashboard.module.scss'
 
@@ -499,6 +500,7 @@ export default function AdminDashboard() {
               <img src="/icons/plus.png" alt="Add" className={styles.iconMr} />
               Add Product
             </button>
+            <LogoutButton className={styles.logoutBtn} />
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { categories } from '@/lib/db/schema'
+import { requireAdmin } from '@/lib/auth/adminAuth'
 
 const categoryData = [
   {
@@ -153,6 +154,9 @@ const categoryData = [
 ]
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin(request)
+  if (denied) return denied
+
   try {
     console.log('Seeding categories...')
     
