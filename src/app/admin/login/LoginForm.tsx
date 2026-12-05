@@ -11,6 +11,7 @@ export default function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const nextPath = safeNextPath(searchParams.get('next'))
+  const expired = searchParams.get('expired') === '1'
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -62,6 +63,12 @@ export default function LoginForm() {
         </div>
 
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
+          {expired && (
+            <div className={styles.expiredBanner} role="alert">
+              Your session expired. Please sign in again — your last change wasn&apos;t saved.
+            </div>
+          )}
+
           {error && (
             <div className={styles.error} role="alert">
               {error}

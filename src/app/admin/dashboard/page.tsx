@@ -5,6 +5,7 @@ import Link from 'next/link'
 import ProductPreview from '@/components/admin/ProductPreview'
 import LogoutButton from '@/components/admin/LogoutButton'
 import { getDirectImageUrl } from '@/lib/utils/image'
+import { adminFetch } from '@/lib/auth/adminFetch'
 import styles from './dashboard.module.scss'
 
 interface Product {
@@ -142,7 +143,7 @@ export default function AdminDashboard() {
   const handleToggleSpringSale = async () => {
     setSavingSettings(true)
     try {
-      const response = await fetch('/api/settings', {
+      const response = await adminFetch('/api/settings', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -315,7 +316,7 @@ export default function AdminDashboard() {
       const url = activeView === 'edit' ? `/api/products/${editingProductId}` : '/api/products'
       const method = activeView === 'edit' ? 'PUT' : 'POST'
 
-      const response = await fetch(url, {
+      const response = await adminFetch(url, {
         method,
         headers: {
           'Content-Type': 'application/json',
@@ -351,7 +352,7 @@ export default function AdminDashboard() {
     setDeleteStatus(prev => ({ ...prev, [productId]: 'deleting' }))
 
     try {
-      const response = await fetch(`/api/products/${productId}`, {
+      const response = await adminFetch(`/api/products/${productId}`, {
         method: 'DELETE'
       })
 

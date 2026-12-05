@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { colorCombinations } from '@/constants/colors'
 import { styleCombinations } from '@/constants/styles'
 import { getDirectImageUrl } from '@/lib/utils/image'
+import { adminFetch } from '@/lib/auth/adminFetch'
 import styles from './products.module.scss'
 
 interface Product {
@@ -61,7 +62,7 @@ export default function AdminProductsPage() {
     setDeleteStatus(prev => ({ ...prev, [productId]: 'deleting' }))
 
     try {
-      const response = await fetch(`/api/products/${productId}`, {
+      const response = await adminFetch(`/api/products/${productId}`, {
         method: 'DELETE'
       })
 

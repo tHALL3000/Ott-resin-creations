@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { adminFetch } from '@/lib/auth/adminFetch'
 import styles from './edit-product.module.scss'
 
 interface ProductFormData {
@@ -130,7 +131,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
       }
 
       const resolvedParams = await params
-      const response = await fetch(`/api/products/${resolvedParams.id}`, {
+      const response = await adminFetch(`/api/products/${resolvedParams.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

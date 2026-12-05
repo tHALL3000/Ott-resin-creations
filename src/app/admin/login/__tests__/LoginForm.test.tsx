@@ -5,10 +5,17 @@ import LoginForm from '../LoginForm'
 const replace = jest.fn()
 const refresh = jest.fn()
 let nextParam: string | null = null
+let expiredParam: string | null = null
 
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ replace, refresh }),
-  useSearchParams: () => ({ get: (key: string) => (key === 'next' ? nextParam : null) }),
+  useSearchParams: () => ({
+    get: (key: string) => {
+      if (key === 'next') return nextParam
+      if (key === 'expired') return expiredParam
+      return null
+    },
+  }),
 }))
 
 jest.mock('next/image', () => ({
@@ -22,6 +29,7 @@ describe('LoginForm', () => {
     replace.mockClear()
     refresh.mockClear()
     nextParam = null
+    expiredParam = null
     global.fetch = jest.fn()
   })
 
@@ -79,5 +87,18 @@ describe('LoginForm', () => {
     expect(field).toHaveAttribute('type', 'password')
     await userEvent.click(screen.getByRole('button', { name: 'Show password' }))
     expect(field).toHaveAttribute('type', 'text')
+  })
+
+  it('shows session-expired banner when expired=1 param is present', () => {
+    expiredParam = '1'
+    render(<LoginForm />)
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      "Your session expired. Please sign in again — your last change wasn't saved."
+    )
+  })
+
+  it('does not show banner when expired param is absent', () => {
+    render(<LoginForm />)
+    expect(screen.queryByText(/session expired/i)).not.toBeInTheDocument()
   })
 })

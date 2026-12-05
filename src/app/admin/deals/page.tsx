@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { adminFetch } from '@/lib/auth/adminFetch'
 
 interface Deal {
   id: string
@@ -59,7 +60,7 @@ export default function AdminDealsPage() {
   }, [])
 
   async function toggleActive(deal: Deal) {
-    const res = await fetch(`/api/deals/${deal.id}`, {
+    const res = await adminFetch(`/api/deals/${deal.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ active: !deal.active }),
@@ -83,7 +84,7 @@ export default function AdminDealsPage() {
     if (isNaN(price) || price <= 0) return setError('Price must be greater than 0')
 
     setSaving(true)
-    const res = await fetch(`/api/deals/${dealId}`, {
+    const res = await adminFetch(`/api/deals/${dealId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ quantity: qty, bundlePrice: price.toFixed(2) }),
@@ -101,7 +102,7 @@ export default function AdminDealsPage() {
 
   async function deleteDeal(id: string, categoryName: string | null) {
     if (!confirm(`Delete the deal for "${categoryName}"? This cannot be undone.`)) return
-    const res = await fetch(`/api/deals/${id}`, { method: 'DELETE' })
+    const res = await adminFetch(`/api/deals/${id}`, { method: 'DELETE' })
     if (res.ok || res.status === 204) {
       setDeals(prev => prev.filter(d => d.id !== id))
     }
@@ -116,7 +117,7 @@ export default function AdminDealsPage() {
     if (isNaN(price) || price <= 0) return setError('Price must be greater than 0')
 
     setSaving(true)
-    const res = await fetch('/api/deals', {
+    const res = await adminFetch('/api/deals', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ categoryId: newCategoryId, quantity: qty, bundlePrice: price.toFixed(2), active: false }),

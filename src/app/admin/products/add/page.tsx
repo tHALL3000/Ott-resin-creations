@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import ProductPreview from '@/components/admin/ProductPreview'
 import Link from 'next/link'
+import { adminFetch } from '@/lib/auth/adminFetch'
 import styles from './add-product.module.scss'
 
 interface ProductFormData {
@@ -167,7 +168,7 @@ export default function AddProductPage() {
         price: formData.price.startsWith('$') ? formData.price : `$${formData.price}`
       }
       
-      const response = await fetch('/api/products', {
+      const response = await adminFetch('/api/products', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

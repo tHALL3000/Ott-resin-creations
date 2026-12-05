@@ -148,6 +148,15 @@
   }
 }
 
+.expiredBanner {
+  background-color: #FFF8E1;
+  border: 1px solid #F59E0B;
+  border-radius: $radius-md;
+  padding: $spacing-sm $spacing-md;
+  color: #92400E;
+  font-size: $font-size-sm;
+}
+
 .error {
   background-color: $status-error-light;
   border: 1px solid $status-error;
