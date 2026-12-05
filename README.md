@@ -108,7 +108,7 @@ src/
 
 1. Clone the repository
 ```bash
-git clone https://github.com/Rilex-Solutions/Ott-resin-creations.git
+git clone https://github.com/tHALL3000/Ott-resin-creations.git
 cd Ott-resin-creations
 ```
 
