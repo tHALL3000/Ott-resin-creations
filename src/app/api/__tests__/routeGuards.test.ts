@@ -19,25 +19,6 @@ jest.mock('@/lib/db', () => ({
   ),
 }))
 
-// settings/route.ts builds its own pool at import time; allow construction,
-// but fail on any query.
-jest.mock('@neondatabase/serverless', () => ({
-  Pool: jest.fn(() => ({})),
-  neonConfig: {},
-}))
-
-jest.mock('drizzle-orm/neon-serverless', () => ({
-  drizzle: () =>
-    new Proxy(
-      {},
-      {
-        get() {
-          throw new Error('database was touched before the admin check')
-        },
-      }
-    ),
-}))
-
 import * as products from '../products/route'
 import * as productById from '../products/[id]/route'
 import * as categories from '../categories/route'

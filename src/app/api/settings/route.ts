@@ -1,14 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { drizzle } from 'drizzle-orm/neon-serverless'
-import { Pool, neonConfig } from '@neondatabase/serverless'
+import { db } from '@/lib/db'
 import { siteSettings } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 import { requireAdmin } from '@/lib/auth/adminAuth'
-
-// Configure database connection
-neonConfig.fetchConnectionCache = true
-const pool = new Pool({ connectionString: process.env.DATABASE_URL })
-const db = drizzle(pool)
 
 // GET - Fetch site settings
 export async function GET() {
