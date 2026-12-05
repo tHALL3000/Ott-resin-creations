@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react'
 import { CartItem, CartState } from '@/types/cart'
 
 interface CartContextType {
@@ -16,29 +16,37 @@ const CartContext = createContext<CartContextType | undefined>(undefined)
 const CART_STORAGE_KEY = 'ott-resin-cart'
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cart, setCart] = useState<CartState>({
-    items: [],
-    itemCount: 0,
-    total: 0
-  })
+  const [cart, setCart] = useState<CartState>({ items: [], itemCount: 0, total: 0 })
+  const hasLoaded = useRef(false)
 
-  // Load cart from localStorage on mount
+  // Declared first so it runs before hasLoaded is set on initial mount, preventing
+  // the empty default state from overwriting stored cart data.
   useEffect(() => {
-    const savedCart = localStorage.getItem(CART_STORAGE_KEY)
-    if (savedCart) {
-      try {
-        const parsedCart = JSON.parse(savedCart)
-        setCart(parsedCart)
-      } catch (error) {
-        console.error('Error parsing cart from localStorage:', error)
-      }
+    if (!hasLoaded.current) return
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart))
+    } catch {
+      // private mode or storage quota exceeded — ignore
     }
-  }, [])
-
-  // Save cart to localStorage whenever it changes
-  useEffect(() => {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart))
   }, [cart])
+
+  // Load cart once after hydration. hasLoaded is set last so the save effect above
+  // correctly guards on the initial run. The cleanup resets it so React Strict Mode's
+  // simulated remount re-enters the guard rather than skipping it with stale state.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(CART_STORAGE_KEY)
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from localStorage after hydration
+        setCart(parsed)
+      }
+    } catch {
+      // corrupted JSON or private mode — keep empty cart
+    }
+    hasLoaded.current = true
+    return () => { hasLoaded.current = false }
+  }, [])
 
   const calculateCartTotals = (items: CartItem[]) => {
     const itemCount = items.length
@@ -56,7 +64,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       const newItems = [...prevCart.items, item]
       const { itemCount, total } = calculateCartTotals(newItems)
-      
+
       return {
         items: newItems,
         itemCount,
@@ -69,7 +77,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCart(prevCart => {
       const newItems = prevCart.items.filter(item => item.productId !== productId)
       const { itemCount, total } = calculateCartTotals(newItems)
-      
+
       return {
         items: newItems,
         itemCount,

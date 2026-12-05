@@ -37,10 +37,6 @@ export default function AdminDealsPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    Promise.all([fetchDeals(), fetchCategories()]).finally(() => setLoading(false))
-  }, [])
-
   async function fetchDeals() {
     const res = await fetch('/api/deals')
     if (res.ok) {
@@ -56,6 +52,11 @@ export default function AdminDealsPage() {
       setCategories(data.categories ?? data)
     }
   }
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    Promise.all([fetchDeals(), fetchCategories()]).finally(() => setLoading(false))
+  }, [])
 
   async function toggleActive(deal: Deal) {
     const res = await fetch(`/api/deals/${deal.id}`, {
