@@ -1,0 +1,1 @@
+ALTER TABLE "site_settings" ADD COLUMN "holiday_sale_active" boolean DEFAULT false NOT NULL;

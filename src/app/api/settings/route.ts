@@ -14,6 +14,7 @@ export async function GET() {
     if (settings.length === 0) {
       const newSettings = await db.insert(siteSettings).values({
         springSaleActive: false,
+        holidaySaleActive: false,
         salePercentage: '50.00'
       }).returning()
 
@@ -21,6 +22,7 @@ export async function GET() {
         success: true,
         settings: {
           springSaleActive: newSettings[0].springSaleActive,
+          holidaySaleActive: newSettings[0].holidaySaleActive,
           salePercentage: parseFloat(newSettings[0].salePercentage)
         }
       })
@@ -30,6 +32,7 @@ export async function GET() {
       success: true,
       settings: {
         springSaleActive: settings[0].springSaleActive,
+        holidaySaleActive: settings[0].holidaySaleActive,
         salePercentage: parseFloat(settings[0].salePercentage)
       }
     })
@@ -49,12 +52,19 @@ export async function PUT(request: NextRequest) {
 
   try {
     const body = await request.json()
-    const { springSaleActive, salePercentage } = body
+    const { springSaleActive, holidaySaleActive, salePercentage } = body
 
-    // Validate input
-    if (typeof springSaleActive !== 'boolean') {
+    // Validate input — each flag is optional; validate only what was sent
+    if (springSaleActive !== undefined && typeof springSaleActive !== 'boolean') {
       return NextResponse.json(
         { success: false, error: 'springSaleActive must be a boolean' },
+        { status: 400 }
+      )
+    }
+
+    if (holidaySaleActive !== undefined && typeof holidaySaleActive !== 'boolean') {
+      return NextResponse.json(
+        { success: false, error: 'holidaySaleActive must be a boolean' },
         { status: 400 }
       )
     }
@@ -75,16 +85,16 @@ export async function PUT(request: NextRequest) {
     let updatedSettings
 
     if (existing.length === 0) {
-      // Create new settings if none exist
       updatedSettings = await db.insert(siteSettings).values({
-        springSaleActive,
+        springSaleActive: springSaleActive ?? false,
+        holidaySaleActive: holidaySaleActive ?? false,
         salePercentage: salePercentage?.toString() || '50.00'
       }).returning()
     } else {
-      // Update existing settings
       updatedSettings = await db.update(siteSettings)
         .set({
-          springSaleActive,
+          ...(springSaleActive !== undefined && { springSaleActive }),
+          ...(holidaySaleActive !== undefined && { holidaySaleActive }),
           salePercentage: salePercentage?.toString() || existing[0].salePercentage,
           updatedAt: new Date()
         })
@@ -96,6 +106,7 @@ export async function PUT(request: NextRequest) {
       success: true,
       settings: {
         springSaleActive: updatedSettings[0].springSaleActive,
+        holidaySaleActive: updatedSettings[0].holidaySaleActive,
         salePercentage: parseFloat(updatedSettings[0].salePercentage)
       }
     })

@@ -8,6 +8,7 @@ import styles from './home.module.scss'
 
 interface SiteSettings {
   springSaleActive: boolean
+  holidaySaleActive: boolean
   salePercentage: number
 }
 
@@ -46,6 +47,22 @@ export default function HomePage() {
                 Spring Sale - {settings.salePercentage}% Off Site Wide!
               </h2>
               <span className={styles.saleBannerIcon}>🌸</span>
+            </div>
+            <p className={styles.saleBannerSubtext}>
+              Limited time offer on all products
+            </p>
+          </div>
+        )}
+
+        {/* Holiday Sale Banner */}
+        {!loading && settings?.holidaySaleActive && (
+          <div className={styles.holidayBanner}>
+            <div className={styles.saleBannerContent}>
+              <span className={styles.saleBannerIcon}>🎄</span>
+              <h2 className={styles.saleBannerTitle}>
+                Holiday Sale - {settings.salePercentage}% Off Site Wide!
+              </h2>
+              <span className={styles.saleBannerIcon}>🎄</span>
             </div>
             <p className={styles.saleBannerSubtext}>
               Limited time offer on all products

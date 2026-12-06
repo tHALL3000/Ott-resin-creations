@@ -19,6 +19,7 @@ interface CategoryPageProps {
 
 interface SiteSettings {
   springSaleActive: boolean
+  holidaySaleActive: boolean
   salePercentage: number
 }
 
@@ -38,6 +39,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
 
   const [settings, setSettings] = useState<SiteSettings>({
     springSaleActive: false,
+    holidaySaleActive: false,
     salePercentage: 50
   })
   const [dealLabel, setDealLabel] = useState<string | undefined>(undefined)
@@ -149,7 +151,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
           loading={loading}
           variant="regular"
           backgroundColor="gray"
-          springSaleActive={settings.springSaleActive}
+          springSaleActive={settings.springSaleActive || settings.holidaySaleActive}
           salePercentage={settings.salePercentage}
           dealLabel={dealLabel}
         />

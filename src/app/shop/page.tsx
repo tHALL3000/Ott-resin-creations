@@ -15,6 +15,7 @@ import styles from './shop.module.scss'
 
 interface SiteSettings {
   springSaleActive: boolean
+  holidaySaleActive: boolean
   salePercentage: number
 }
 
@@ -30,6 +31,7 @@ export default function ShopPage() {
 
   const [settings, setSettings] = useState<SiteSettings>({
     springSaleActive: false,
+    holidaySaleActive: false,
     salePercentage: 50
   })
   const [settingsLoading, setSettingsLoading] = useState(true)

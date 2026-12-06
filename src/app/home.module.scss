@@ -85,6 +85,30 @@
   }
 }
 
+// Holiday Sale Banner
+.holidayBanner {
+  background: linear-gradient(135deg, #C41E3A 0%, #8B0000 50%, #165016 100%);
+  padding: $spacing-lg $spacing-md;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  @media (min-width: 768px) {
+    padding: $spacing-xl $spacing-lg;
+  }
+}
+
 // Hero Section with Background Image
 .heroSection {
   background-image: url('/hero-otter-artist-hd.png');

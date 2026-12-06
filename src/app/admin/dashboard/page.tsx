@@ -88,6 +88,7 @@ export default function AdminDashboard() {
 
   // Site settings state
   const [springSaleActive, setSpringSaleActive] = useState(false)
+  const [holidaySaleActive, setHolidaySaleActive] = useState(false)
   const [salePercentage, setSalePercentage] = useState(50)
   const [settingsLoading, setSettingsLoading] = useState(true)
   const [savingSettings, setSavingSettings] = useState(false)
@@ -131,6 +132,7 @@ export default function AdminDashboard() {
       if (response.ok) {
         const data = await response.json()
         setSpringSaleActive(data.settings.springSaleActive)
+        setHolidaySaleActive(data.settings.holidaySaleActive)
         setSalePercentage(data.settings.salePercentage)
       }
     } catch (error) {
@@ -145,18 +147,32 @@ export default function AdminDashboard() {
     try {
       const response = await adminFetch('/api/settings', {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          springSaleActive: !springSaleActive,
-          salePercentage
-        })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ springSaleActive: !springSaleActive, salePercentage })
       })
-
       if (response.ok) {
         const data = await response.json()
         setSpringSaleActive(data.settings.springSaleActive)
+        setSalePercentage(data.settings.salePercentage)
+      }
+    } catch (error) {
+      console.error('Error updating settings:', error)
+    } finally {
+      setSavingSettings(false)
+    }
+  }
+
+  const handleToggleHolidaySale = async () => {
+    setSavingSettings(true)
+    try {
+      const response = await adminFetch('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ holidaySaleActive: !holidaySaleActive, salePercentage })
+      })
+      if (response.ok) {
+        const data = await response.json()
+        setHolidaySaleActive(data.settings.holidaySaleActive)
         setSalePercentage(data.settings.salePercentage)
       }
     } catch (error) {
@@ -586,6 +602,33 @@ export default function AdminDashboard() {
               <span className={styles.statusLabel}>Current Status:</span>
               <span className={`${styles.statusBadge} ${springSaleActive ? styles.statusActive : styles.statusInactive}`}>
                 {springSaleActive ? '✓ Sale Active' : '✗ Sale Inactive'}
+              </span>
+            </div>
+
+            <div style={{ borderTop: '1px solid #E5E7EB', margin: '1rem 0' }} />
+
+            <div className={styles.settingItem}>
+              <div className={styles.settingInfo}>
+                <div className={styles.settingLabel}>
+                  <span className={styles.settingIcon}>🎄</span>
+                  Holiday Sale ({salePercentage}% Off Site Wide)
+                </div>
+                <p className={styles.settingDescription}>
+                  Toggle the holiday sale banner and discounted pricing across the entire site
+                </p>
+              </div>
+              <button
+                onClick={handleToggleHolidaySale}
+                disabled={savingSettings || settingsLoading}
+                className={`${styles.toggleButton} ${holidaySaleActive ? styles.active : ''}`}
+              >
+                <span className={styles.toggleSlider}></span>
+              </button>
+            </div>
+            <div className={styles.settingStatus}>
+              <span className={styles.statusLabel}>Current Status:</span>
+              <span className={`${styles.statusBadge} ${holidaySaleActive ? styles.statusActive : styles.statusInactive}`}>
+                {holidaySaleActive ? '✓ Sale Active' : '✗ Sale Inactive'}
               </span>
             </div>
           </div>
